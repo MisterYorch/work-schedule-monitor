@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Schedule Monitor — Android Widgets Studio & Telemetría en Vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #040D08;
+      --surface-card: #091E14;
+      --surface-pod: #05130C;
+      --border-hairline: rgba(52, 211, 153, 0.16);
+      --border-active: rgba(163, 230, 53, 0.45);
+      --brand-primary: #84CC16;
+      --brand-glow: #A3E635;
+      --brand-lime-light: #BEF264;
+      --status-open: #10B981;
+      --status-open-bg: rgba(16, 185, 129, 0.16);
+      --status-urgent: #FB7185;
+      --status-urgent-bg: rgba(251, 113, 133, 0.16);
+      --status-warning: #F59E0B;
+      --status-warning-bg: rgba(245, 158, 11, 0.16);
+      --status-closed: #64748B;
+      --text-primary: #F0FDF4;
+      --text-secondary: #86EFAC;
+      --text-muted: #6EE7B7;
+      --phone-border: #0F2D1E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Top Nav */
+    header {
+      background: rgba(12, 18, 30, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #84CC16 0%, #10B981 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(132, 204, 22, 0.25);
+    }
+
+    .brand-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #fff;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-action {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--border-active);
+      color: #fff;
+    }
+
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary-sync {
+      background: var(--brand-primary);
+      border-color: var(--brand-glow);
+      color: #040D08;
+      font-weight: 700;
+    }
+
+    .btn-primary-sync:hover {
+      background: #A3E635;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 32px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      width: 100%;
+    }
+
+    @media (max-width: 1040px) {
+      main {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    /* Phone Simulator Column */
+    .simulator-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone-wrapper {
+      position: relative;
+      width: 380px;
+      height: 780px;
+      background: #0b0f19;
+      border-radius: 48px;
+      box-shadow: 0 0 0 10px #1e293b, 0 0 0 12px #334155, 0 30px 60px -15px rgba(0, 0, 0, 0.85);
+      border: 3px solid #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Phone Notch / Dynamic Cutout */
+    .phone-notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 22px;
+      background: #000;
+      border-radius: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .camera-lens {
+      width: 10px;
+      height: 10px;
+      background: #111827;
+      border-radius: 50%;
+      border: 1px solid #1e293b;
+    }
+
+    /* Android Status Bar */
+    .status-bar {
+      height: 38px;
+      padding: 8px 24px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      z-index: 30;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Phone Screen Wallpaper */
+    .phone-screen {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 15%, rgba(132, 204, 22, 0.16) 0%, rgba(7, 23, 15, 0.96) 55%, #030A06 100%);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    /* Clock on Home Screen */
+    .home-clock-deck {
+      text-align: center;
+      margin-top: 14px;
+      margin-bottom: 20px;
+    }
+
+    .home-time {
+      font-size: 52px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .home-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Active Widget Placement Area */
+    .active-widget-slot {
+      margin-bottom: auto;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Widget Generic Outer Card */
+    .android-widget-card {
+      background: rgba(13, 19, 31, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .android-widget-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .widget-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .widget-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .widget-title svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--brand-primary);
+    }
+
+    .status-badge {
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-open {
+      background: var(--status-open-bg);
+      color: var(--status-open);
+      border: 1px solid var(--status-open);
+    }
+
+    .badge-closed {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--status-closed);
+      border: 1px solid var(--status-closed);
+    }
+
+    .badge-urgent {
+      background: var(--status-urgent-bg);
+      color: var(--status-urgent);
+      border: 1px solid var(--status-urgent);
+    }
+
+    /* Pods Inside Widgets */
+    .pod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pod-box {
+      background: var(--surface-pod);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pod-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pod-label {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Widget Footer */
+    .widget-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    .widget-footer-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-widget-sync-icon {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-widget-sync-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .btn-widget-sync-icon:active {
+      transform: scale(0.92);
+    }
+
+    .btn-widget-sync-icon.spinning svg {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Missing Days Matrix */
+    .days-matrix {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 8px 0;
+    }
+
+    .day-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .day-pill.missing {
+      background: var(--status-urgent-bg);
+      border: 1px solid var(--status-urgent);
+      color: var(--status-urgent);
+    }
+
+    .day-pill.marked {
+      background: var(--status-open-bg);
+      border: 1px solid var(--status-open);
+      color: var(--status-open);
+    }
+
+    /* App Dock */
+    .phone-dock {
+      background: rgba(17, 24, 39, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 28px;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .dock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .dock-icon:hover {
+      transform: translateY(-2px);
+    }
+
+    .dock-icon.work-schedule {
+      background: linear-gradient(135deg, #84CC16 0%, #10B981 100%);
+      box-shadow: 0 4px 12px rgba(132, 204, 22, 0.3);
+    }
+
+    .dock-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: #fff;
+    }
+
+    /* Android Home Bar */
+    .android-home-bar {
+      width: 100px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 4px;
+      margin: 8px auto 4px auto;
+    }
+
+    /* Widget Selector Panel & Tabs */
+    .details-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel-section {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--brand-primary);
+    }
+
+    /* Widget Selection Cards */
+    .widget-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .widget-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .widget-choice-card {
+      background: var(--surface-pod);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .widget-choice-card:hover {
+      border-color: rgba(0, 102, 255, 0.4);
+      background: rgba(12, 18, 30, 0.9);
+    }
+
+    .widget-choice-card.selected {
+      border-color: var(--brand-primary);
+      background: rgba(0, 102, 255, 0.08);
+      box-shadow: 0 0 0 1px var(--brand-primary);
+    }
+
+    .widget-choice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .widget-choice-header h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .widget-size-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--brand-primary_glow);
+      background: rgba(0, 102, 255, 0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .widget-choice-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Live Telemetry Data Feed */
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 12px;
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+    }
+
+    .telemetry-label {
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .telemetry-val {
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    /* Code Box */
+    .code-box {
+      background: #04060b;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 180px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-open);
+      box-shadow: 0 0 8px var(--status-open);
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Work Schedule Monitor • Android Widgets Studio</h1>
+        <p>Telemetría en Vivo & Simulador de Pantalla de Inicio</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="btn-action" id="btn-toggle-scenario">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+        </svg>
+        <span id="txt-scenario-label">Modo: Real (Cloudflare D1)</span>
+      </button>
+
+      <button class="btn-action btn-primary-sync" id="btn-live-fetch">
+        <svg id="sync-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        Sincronizar Telemetría
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Android Phone Simulator -->
+    <div class="simulator-container">
+      <div class="phone-wrapper">
+        <!-- Notch / Camera -->
+        <div class="phone-notch">
+          <div class="camera-lens"></div>
+        </div>
+
+        <!-- Android Status Bar -->
+        <div class="status-bar">
+          <span id="phone-clock">09:59</span>
+          <div class="status-icons">
+            <span>5G</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z"/>
+            </svg>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <!-- Phone Home Screen -->
+        <div class="phone-screen">
+          <!-- Big Clock -->
+          <div class="home-clock-deck">
+            <div class="home-time" id="home-screen-time">09:59</div>
+            <div class="home-date" id="home-screen-date">Miércoles, 18 Nov • ECT</div>
+          </div>
+
+          <!-- Active Widget Container (Changes when user picks a widget) -->
+          <div class="active-widget-slot" id="widget-display-area">
+            <!-- Dynamic Widget HTML will be injected here -->
+          </div>
+
+          <!-- Android Bottom Dock -->
+          <div>
+            <div class="phone-dock">
+              <div class="dock-icon work-schedule" title="Abrir Work Schedule Monitor PWA">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="dock-icon" title="Chrome Browser">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <line x1="21.17" y1="8" x2="12" y2="8"></line>
+                  <line x1="3.95" y1="6.06" x2="8.54" y2="14"></line>
+                  <line x1="10.88" y1="21.94" x2="15.46" y2="14"></line>
+                </svg>
+              </div>
+              <div class="dock-icon" title="Calendario">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div class="dock-icon" title="Ajustes">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="android-home-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Widget Picker & Telemetry Details -->
+    <div class="details-panel">
+      <!-- Section 1: Selector de Widgets Android -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            Selecciona el Widget a Visualizar en Pantalla
+          </span>
+          <span style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Android 12+ Glance & RemoteViews</span>
+        </div>
+
+        <div class="widget-options-grid">
+          <!-- Widget 1: Cuenta Atrás -->
+          <div class="widget-choice-card selected" data-widget="countdown">
+            <div class="widget-choice-header">
+              <h3>1. Cuenta Atrás</h3>
+              <span class="widget-size-pill">2x1 / 2x2</span>
+            </div>
+            <p class="widget-choice-desc">
+              Reloj regresivo en tiempo real al cierre de la ventana de availability (hora Ecuador UTC-5), semáforo de apertura y deadline.
+            </p>
+          </div>
+
+          <!-- Widget 2: Días Faltantes -->
+          <div class="widget-choice-card" data-widget="missing_days">
+            <div class="widget-choice-header">
+              <h3>2. Días Faltantes</h3>
+              <span class="widget-size-pill">4x2 / 3x2</span>
+            </div>
+            <p class="widget-choice-desc">
+              Resumen visual de turnos del período activo, slots totales marcados y matriz de días pendientes por registrar.
+            </p>
+          </div>
+
+          <!-- Widget 3: Tiempos de Refresco -->
+          <div class="widget-choice-card" data-widget="telemetry">
+            <div class="widget-choice-header">
+              <h3>3. Tiempos de Refresco</h3>
+              <span class="widget-size-pill">2x1 / 3x1</span>
+            </div>
+            <p class="widget-choice-desc">
+              Última sincronización exitosa, estimación de próximo cron de Cloudflare Worker y botón de refresco táctil háptico.
+            </p>
+          </div>
+
+          <!-- Widget 4: Master Chrono Deck -->
+          <div class="widget-choice-card" data-widget="master_deck">
+            <div class="widget-choice-header">
+              <h3>4. Master Chrono Deck</h3>
+              <span class="widget-size-pill">4x2 / 4x3</span>
+            </div>
+            <p class="widget-choice-desc">
+              Cockpit integral todo en uno: combina la cuenta regresiva, la tira de días faltantes y el botón de actualización.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Telemetría en Vivo de Cloudflare Worker -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+            Estado de Telemetría (API /api/widget)
+          </span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--status-open); font-family: 'JetBrains Mono', monospace;">
+            <span class="status-dot"></span> <span id="lbl-worker-status">WORKER ONLINE</span>
+          </span>
+        </div>
+
+        <div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Registration Open:</span>
+            <span class="telemetry-val" id="val-reg-open">false (Cerrado)</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Período de Availability:</span>
+            <span class="telemetry-val" id="val-period">2026-12-06 al 2026-12-19</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Collection Friday (Deadline):</span>
+            <span class="telemetry-val" id="val-deadline">27/11/2026 09:59 Ecuador</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Slots Marcados vs Faltantes:</span>
+            <span class="telemetry-val" id="val-slots">0 marcados / 14 días faltantes</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Último Chequeo en D1:</span>
+            <span class="telemetry-val" id="val-checked-at">Hace un momento</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Cloudflare D1 Snapshot ID:</span>
+            <span class="telemetry-val" id="val-snapshot-id">#6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Arquitectura Android Nativa -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Componentes Nativos Implementados en android/
+          </span>
+          <span style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Kotlin • Android SDK 34</span>
+        </div>
+
+        <div class="code-box">
+// 1. Providers registrados en AndroidManifest.xml:
+com.workschedule.monitor.widgets.CountdownWidgetProvider
+com.workschedule.monitor.widgets.MissingDaysWidgetProvider
+com.workschedule.monitor.widgets.TelemetryWidgetProvider
+com.workschedule.monitor.widgets.MasterDeckWidgetProvider
+
+// 2. Background Sync con WorkManager:
+WorkScheduleSyncWorker -> PeriodicWorkRequest(15, MINUTES)
+WidgetActionReceiver -> Instant Refresh on PendingIntent Click
+
+// 3. API Endpoint en producción:
+GET https://YOUR_WORKER.workers.dev/api/widget
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // State management
+    let currentWidget = 'countdown';
+    let isSimulationMode = false;
+    let liveData = {
+      status: "ok",
+      snapshot_id: 6,
+      registration_open: false,
+      period_complete: false,
+      collection_friday: "2026-11-27",
+      marking_start: "2026-12-06",
+      marking_end: "2026-12-19",
+      deadline_ect: "27/11/2026 09:59 Ecuador",
+      deadline_utc_ms: 1795791540000,
+      countdown: {
+        days: 9,
+        hours: 12,
+        minutes: 17,
+        seconds: 4,
+        formatted: "9d 12h 17m",
+        is_expired: false
+      },
+      marked_slots: 0,
+      missing_days: ["06/12","07/12","08/12","09/12","10/12","11/12","12/12","13/12","14/12","15/12","16/12","17/12","18/12","19/12"],
+      missing_count: 14,
+      total_days: 14,
+      checked_at: new Date().toISOString(),
+      last_refresh_relative: "Hace 2 min",
+      next_check_estimated: "En 28 min",
+      cron_interval_minutes: 30,
+      worker_status: "ONLINE"
+    };
+
+    // Calculate real-time countdown every second
+    function updateCountdownLocally() {
+      if (liveData.deadline_utc_ms) {
+        const now = Date.now();
+        const diff = liveData.deadline_utc_ms - now;
+        if (diff > 0) {
+          liveData.countdown.days = Math.floor(diff / 86400000);
+          liveData.countdown.hours = Math.floor((diff % 86400000) / 3600000);
+          liveData.countdown.minutes = Math.floor((diff % 3600000) / 60000);
+          liveData.countdown.seconds = Math.floor((diff % 60000) / 1000);
+          liveData.countdown.is_expired = false;
+        } else {
+          liveData.countdown.is_expired = true;
+          liveData.countdown.days = 0;
+          liveData.countdown.hours = 0;
+          liveData.countdown.minutes = 0;
+          liveData.countdown.seconds = 0;
+        }
+      }
+      renderActiveWidget();
+    }
+
+    // Phone Clock
+    function updatePhoneClock() {
+      const now = new Date();
+      // Ecuador ECT is UTC-5
+      const ectHours = (now.getUTCHours() - 5 + 24) % 24;
+      const ectMins = now.getUTCMinutes();
+      const timeStr = `${String(ectHours).padStart(2, '0')}:${String(ectMins).padStart(2, '0')}`;
+      
+      const phoneClockEl = document.getElementById('phone-clock');
+      const homeScreenTimeEl = document.getElementById('home-screen-time');
+      if (phoneClockEl) phoneClockEl.textContent = timeStr;
+      if (homeScreenTimeEl) homeScreenTimeEl.textContent = timeStr;
+    }
+
+    setInterval(updatePhoneClock, 1000);
+    setInterval(updateCountdownLocally, 1000);
+    updatePhoneClock();
+
+    // Fetch real live data from Cloudflare Worker
+    async function fetchLiveTelemetry(refresh = false) {
+      const syncBtn = document.getElementById('btn-live-fetch');
+      const syncIcon = document.getElementById('sync-icon-svg');
+      if (syncIcon) syncIcon.parentElement.classList.add('spinning');
+
+      try {
+        const url = refresh 
+          ? 'https://YOUR_WORKER.workers.dev/api/widget?refresh=1'
+          : 'https://YOUR_WORKER.workers.dev/api/widget';
+        
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          liveData = json;
+          updateTelemetryUI();
+          renderActiveWidget();
+        }
+      } catch (err) {
+        console.warn('Error conectando a API de telemetría en vivo, usando datos de caché local:', err);
+      } finally {
+        if (syncIcon) syncIcon.parentElement.classList.remove('spinning');
+      }
+    }
+
+    function updateTelemetryUI() {
+      const regOpenEl = document.getElementById('val-reg-open');
+      if (regOpenEl) {
+        regOpenEl.textContent = liveData.registration_open ? 'true (REGISTRO ABIERTO)' : 'false (REGISTRO CERRADO)';
+        regOpenEl.style.color = liveData.registration_open ? 'var(--status-open)' : 'var(--status-closed)';
+      }
+
+      const periodEl = document.getElementById('val-period');
+      if (periodEl) periodEl.textContent = `${liveData.marking_start} al ${liveData.marking_end}`;
+
+      const deadlineEl = document.getElementById('val-deadline');
+      if (deadlineEl) deadlineEl.textContent = liveData.deadline_ect;
+
+      const slotsEl = document.getElementById('val-slots');
+      if (slotsEl) slotsEl.textContent = `${liveData.marked_slots} marcados / ${liveData.missing_count} faltantes`;
+
+      const checkedEl = document.getElementById('val-checked-at');
+      if (checkedEl) checkedEl.textContent = liveData.last_refresh_relative;
+
+      const snapEl = document.getElementById('val-snapshot-id');
+      if (snapEl) snapEl.textContent = `#${liveData.snapshot_id || 6}`;
+    }
+
+    // Render Widget Inside the Phone Screen
+    function renderActiveWidget() {
+      const container = document.getElementById('widget-display-area');
+      if (!container) return;
+
+      const cd = liveData.countdown;
+      const pad = n => String(n).padStart(2, '0');
+
+      if (currentWidget === 'countdown') {
+        container.innerHTML = `
+          <div class="android-widget-card" onclick="alert('Abriendo Work Schedule Monitor PWA...')">
+            <div class="widget-header-row">
+              <div class="widget-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                WORK SCHEDULE CHRONO
+              </div>
+              <span class="status-badge ${liveData.registration_open ? 'badge-open' : 'badge-closed'}">
+                ${liveData.registration_open ? 'ABIERTO' : 'CERRADO'}
+              </span>
+            </div>
+
+            <div class="pod-grid">
+              <div class="pod-box">
+                <span class="pod-value">${pad(cd.days)}</span>
+                <span class="pod-label">DÍAS</span>
+              </div>
+              <div class="pod-box">
+                <span class="pod-value">${pad(cd.hours)}</span>
+                <span class="pod-label">HORAS</span>
+              </div>
+              <div class="pod-box">
+                <span class="pod-value">${pad(cd.minutes)}</span>
+                <span class="pod-label">MIN</span>
+              </div>
+            </div>
+
+            <div class="widget-footer">
+              <span class="widget-footer-text">Cierre: ${liveData.deadline_ect}</span>
+              <button class="btn-widget-sync-icon" onclick="event.stopPropagation(); triggerWidgetRefresh(this)" title="Refrescar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (currentWidget === 'missing_days') {
+        const daysHtml = liveData.missing_days.slice(0, 10).map(d => `
+          <span class="day-pill missing">${d}</span>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="android-widget-card" onclick="alert('Abriendo selector de availability en Work Schedule...')">
+            <div class="widget-header-row">
+              <div class="widget-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                COBERTURA DE TURNOS
+              </div>
+              <span class="status-badge ${liveData.missing_count > 0 ? 'badge-urgent' : 'badge-open'}">
+                ${liveData.missing_count > 0 ? liveData.missing_count + ' FALTANTES' : 'COMPLETO'}
+              </span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; font-family:'JetBrains Mono',monospace;">
+              <span style="color:#fff; font-weight:600;">${liveData.marking_start} - ${liveData.marking_end}</span>
+              <span style="color:var(--text-secondary);">${liveData.marked_slots} slots</span>
+            </div>
+
+            <div style="background:var(--surface-pod); border:1px solid var(--border-hairline); border-radius:10px; padding:8px; margin-bottom:8px;">
+              <div style="font-size:8px; color:var(--text-muted); letter-spacing:0.05em; text-transform:uppercase;">DÍAS PENDIENTES DE MARCAR:</div>
+              <div class="days-matrix">${daysHtml}</div>
+            </div>
+
+            <div class="widget-footer">
+              <span class="widget-footer-text">Toca para abrir disponibilidad</span>
+              <button class="btn-widget-sync-icon" onclick="event.stopPropagation(); triggerWidgetRefresh(this)" title="Refrescar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (currentWidget === 'telemetry') {
+        container.innerHTML = `
+          <div class="android-widget-card" onclick="alert('Abriendo detalles de telemetría...')">
+            <div class="widget-header-row">
+              <div class="widget-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+                TELEMETRÍA CLOUDFLARE
+              </div>
+              <span class="status-badge badge-open">ONLINE</span>
+            </div>
+
+            <div style="background:var(--surface-pod); border:1px solid var(--border-hairline); border-radius:10px; padding:10px; margin-bottom:8px; font-size:11px; font-family:'JetBrains Mono',monospace;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span style="color:var(--text-muted); font-size:9px;">ÚLTIMO REFRESCO:</span>
+                <span style="color:#fff; font-weight:600;">${liveData.last_refresh_relative}</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span style="color:var(--text-muted); font-size:9px;">PRÓXIMO CRON:</span>
+                <span style="color:var(--brand-glow);">En ~25 min (30m)</span>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted); font-size:9px;">D1 SNAPSHOT:</span>
+                <span style="color:var(--text-secondary);">#${liveData.snapshot_id || 6}</span>
+              </div>
+            </div>
+
+            <button style="width:100%; height:32px; background:var(--brand-primary); border:none; border-radius:8px; color:#fff; font-size:11px; font-weight:600; letter-spacing:0.05em; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;" onclick="event.stopPropagation(); triggerWidgetRefresh(this)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              ACTUALIZAR AHORA
+            </button>
+          </div>
+        `;
+      } else if (currentWidget === 'master_deck') {
+        const previewDays = liveData.missing_days.slice(0, 3).join(', ') + '...';
+        container.innerHTML = `
+          <div class="android-widget-card" onclick="alert('Abriendo Master Cockpit...')">
+            <div class="widget-header-row">
+              <div class="widget-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                MASTER CHRONO DECK
+              </div>
+              <span class="status-badge ${liveData.registration_open ? 'badge-open' : 'badge-closed'}">
+                ${liveData.registration_open ? 'ABIERTO' : 'CERRADO'}
+              </span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <!-- Left side: countdown -->
+              <div style="background:var(--surface-pod); border:1px solid var(--border-hairline); border-radius:10px; padding:6px; text-align:center;">
+                <div style="font-size:8px; color:var(--text-muted);">CUENTA REGRESIVA</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:#fff; margin:2px 0;">
+                  ${pad(cd.days)}d ${pad(cd.hours)}h ${pad(cd.minutes)}m
+                </div>
+                <div style="font-size:8px; color:var(--text-secondary);">${liveData.deadline_ect.split(' ')[0]} ECT</div>
+              </div>
+
+              <!-- Right side: missing days -->
+              <div style="background:var(--surface-pod); border:1px solid var(--border-hairline); border-radius:10px; padding:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:8px; color:var(--text-muted);">COBERTURA</span>
+                  <span style="font-size:8px; font-weight:700; color:var(--status-urgent);">${liveData.missing_count} FALTAN</span>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; color:#fff; margin-top:2px;">
+                  06/12 - 19/12
+                </div>
+                <div style="font-size:8px; font-family:'JetBrains Mono',monospace; color:var(--status-urgent); margin-top:1px;">
+                  ${previewDays}
+                </div>
+              </div>
+            </div>
+
+            <div class="widget-footer">
+              <span class="widget-footer-text">Sync: ${liveData.last_refresh_relative}</span>
+              <button class="btn-widget-sync-icon" onclick="event.stopPropagation(); triggerWidgetRefresh(this)" title="Refrescar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Trigger instant widget refresh
+    async function triggerWidgetRefresh(btn) {
+      if (btn) btn.classList.add('spinning');
+      await fetchLiveTelemetry(true);
+      setTimeout(() => {
+        if (btn) btn.classList.remove('spinning');
+      }, 600);
+    }
+
+    // Widget card selection listeners
+    document.querySelectorAll('.widget-choice-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.widget-choice-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        currentWidget = card.getAttribute('data-widget');
+        renderActiveWidget();
+      });
+    });
+
+    // Scenario toggle (Live vs Simulated states)
+    document.getElementById('btn-toggle-scenario').addEventListener('click', () => {
+      isSimulationMode = !isSimulationMode;
+      const label = document.getElementById('txt-scenario-label');
+      if (isSimulationMode) {
+        label.textContent = "Modo: Simulado (Registro Abierto)";
+        liveData.registration_open = true;
+        liveData.marked_slots = 11;
+        liveData.missing_count = 3;
+        liveData.missing_days = ["08/12", "12/12", "15/12"];
+        liveData.last_refresh_relative = "Hace un momento";
+      } else {
+        label.textContent = "Modo: Real (Cloudflare D1)";
+        fetchLiveTelemetry(false);
+      }
+      updateTelemetryUI();
+      renderActiveWidget();
+    });
+
+    // Main header sync button
+    document.getElementById('btn-live-fetch').addEventListener('click', () => {
+      fetchLiveTelemetry(true);
+    });
+
+    // Initial load
+    fetchLiveTelemetry(false);
+    renderActiveWidget();
+  </script>
+</body>
+</html>

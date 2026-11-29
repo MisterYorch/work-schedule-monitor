@@ -1,0 +1,72 @@
+name: Build and Release Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'deska/**'
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Android App & Widgets APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build APK (Release & Debug signed with persistent keystore)
+        run: |
+          cd android
+          gradle assembleRelease assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: work-schedule-monitor-android-widgets
+          path: android/app/build/outputs/apk/**/*.apk
+          retention-days: 14
+
+      - name: Create or Update GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk WorkScheduleMonitor-v1.1.1.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk WorkScheduleMonitor-v1.1.1.apk
+          fi
+          cp WorkScheduleMonitor-v1.1.1.apk WorkScheduleMonitor-v1.1.0.apk
+          cp WorkScheduleMonitor-v1.1.1.apk WorkScheduleMonitor-Widgets-v1.0.0.apk
+          cat << 'EOF' > release_notes.md
+          ### Work Schedule Monitor v1.1.1 — Sync Multi-Dispositivo & Alertas Unificadas
+
+          Esta versión perfecciona la sincronización de alertas y el auto-actualizador in-app:
+
+          - **Botón Unificado de Alertas Multi-Dispositivo:** Al pulsar el botón de prueba (en PC, móvil o app), la alerta suena simultáneamente en todos tus dispositivos y en el APK mediante streaming SSE instantáneo.
+          - **Auto-Actualizador OTA In-App:** Actualización sin desinstalar ni buscar en GitHub con el botón `ACTUALIZAR` o detección automática.
+          - **4 Widgets Nativos Interactivos** en la pantalla de inicio con refresco háptico.
+          - **Sincronización en Segundo Plano:** Motor WorkManager que actualiza los datos periódicamente cada 15 minutos.
+          EOF
+          gh release upload v1.1.1-android WorkScheduleMonitor-v1.1.1.apk --clobber || gh release create v1.1.1-android WorkScheduleMonitor-v1.1.1.apk \
+            --title "Work Schedule Monitor v1.1.1 — Sync Multi-Dispositivo & Alertas Unificadas" \
+            --notes-file release_notes.md
+          gh release upload v1.1.0-android WorkScheduleMonitor-v1.1.1.apk --clobber || true

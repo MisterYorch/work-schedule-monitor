@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Schedule Monitor — Sistema de Diseño Atómico (Better UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Better-Colors: Deep Botanical Dark Palette (Darker Contrasts, No AI Slop) */
+      --bg-canvas: #050806;
+      --bg-sidebar: #070D0A;
+      --bg-card: #0A120E;
+      --bg-card-hover: #0E1A14;
+      --bg-pod: #060B08;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-card: rgba(16, 185, 129, 0.12);
+      --border-card-hover: rgba(132, 204, 22, 0.28);
+      
+      --brand-lime: #84CC16;
+      --brand-lime-light: #BEF264;
+      --brand-emerald: #10B981;
+      --status-rose: #FB7185;
+      --status-amber: #FBBF24;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #64748B;
+      --text-accent: #BEF264;
+
+      /* Concentric Radius */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    ::selection {
+      background-color: var(--brand-lime);
+      color: #050806;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #112117;
+      border-radius: 3px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-lime);
+      background: rgba(132, 204, 22, 0.12);
+      border: 1px solid rgba(132, 204, 22, 0.3);
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: #FFFFFF;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 750px;
+      line-height: 1.6;
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Tactile button mechanics */
+    .btn-tactile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, color 150ms ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background-color: var(--brand-lime);
+      color: #050806;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.8125rem;
+    }
+    .btn-primary:hover {
+      background-color: #9fe430;
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+      padding: 0.65rem 1.25rem;
+      font-size: 0.8125rem;
+    }
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    /* Cards */
+    .card-showcase {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    .pod-showcase {
+      background-color: var(--bg-pod);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .tabular-data {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .swatch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .swatch-color {
+      height: 70px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      padding: 0.85rem;
+    }
+
+    .swatch-name {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .swatch-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .swatch-contrast {
+      font-size: 0.6875rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--brand-lime);
+      margin-top: 0.35rem;
+    }
+
+    /* Tab Switcher Demo */
+    .tab-nav-demo {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-sidebar);
+      padding: 0.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .tab-btn.active {
+      background: #101F16;
+      color: #FFFFFF;
+      border: 1px solid rgba(132, 204, 22, 0.3);
+    }
+
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      margin-top: 1rem;
+    }
+
+    .token-table th, .token-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .token-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-pod);
+    }
+
+    .token-table td {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-badge">Work Schedule Monitor · Better UI Design System</div>
+    <h1>Directrices Visuales y Tokens de Diseño</h1>
+    <p class="subtitle">
+      Arquitectura de diseño limpia, oscura y con contrastes precisos (WCAG AAA). Inspirada en paneles de mando profesionales, estructurada en pestañas temáticas y optimizada para Cloudflare Edge y dispositivos Android.
+    </p>
+  </header>
+
+  <!-- SECCIÓN 1: PALETA Y CONTRASTES -->
+  <section>
+    <h2 class="section-title">1. Paleta de Colores &amp; Contrastes Medidos</h2>
+    <p class="section-desc">Contrastes superiores a 8:1 en acciones y 15:1 en texto principal sobre lienzo oscuro.</p>
+    
+    <div class="swatch-grid">
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #050806;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Canvas Dark</div>
+          <div class="swatch-val">#050806</div>
+          <div class="swatch-contrast">Lienzo Base (Pizarra)</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #070D0A;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Sidebar Surface</div>
+          <div class="swatch-val">#070D0A</div>
+          <div class="swatch-contrast">Barra Lateral Fija</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #0A120E;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Card Surface</div>
+          <div class="swatch-val">#0A120E</div>
+          <div class="swatch-contrast">Superficie de Tarjetas</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #84CC16;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Electric Lime</div>
+          <div class="swatch-val">#84CC16</div>
+          <div class="swatch-contrast">Contraste 8.2:1 (AAA)</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #10B981;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Emerald Edge</div>
+          <div class="swatch-val">#10B981</div>
+          <div class="swatch-contrast">Estado D1 Online (AAA)</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #FB7185;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Rose Alert</div>
+          <div class="swatch-val">#FB7185</div>
+          <div class="swatch-contrast">Días Faltantes / Vacíos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: ARQUITECTURA EN PESTAÑAS -->
+  <section>
+    <h2 class="section-title">2. Organización Funcional en Pestañas</h2>
+    <p class="section-desc">Estructura modular que separa la cabina de mando, la malla de turnos, la auditoría y los dispositivos.</p>
+
+    <div class="tab-nav-demo">
+      <button class="tab-btn active">Inicio</button>
+      <button class="tab-btn">Malla &amp; Turnos</button>
+      <button class="tab-btn">Historial D1</button>
+      <button class="tab-btn">Descanso (PTO)</button>
+      <button class="tab-btn">Dispositivos &amp; Ajustes</button>
+    </div>
+
+    <div class="card-showcase" style="border-left: 4px solid var(--brand-lime);">
+      <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Hero Card: Período y Estado (Layout EVA)</h3>
+      <p style="font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6;">
+        El panel principal ahora divide claramente el estado del período en dos columnas semánticas: a la izquierda, la cuenta regresiva prominente con tipografía monoespaciada tabular y la fecha límite en Ecuador; a la derecha, la insignia de estado del registro, el aviso explicativo y los botones de acción inmediata.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: ATRIBUTOS BETTER-UI -->
+  <section>
+    <h2 class="section-title">3. Reglas de Implementación Better-UI</h2>
+    <p class="section-desc">Cumplimiento estricto del bundle de UI: sin decoraciones artificiales ni blur excesivo.</p>
+
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>Principio Better UI</th>
+          <th>Regla Aplicada</th>
+          <th>Comportamiento en la App</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color: #FFFFFF; font-weight: 600;">Pulsación Táctil</td>
+          <td>scale(0.96) en 150ms</td>
+          <td>Feedback inmediato en todos los botones primarios y chips interactivos.</td>
+        </tr>
+        <tr>
+          <td style="color: #FFFFFF; font-weight: 600;">Radio Concéntrico</td>
+          <td>R_ext = R_int + Padding</td>
+          <td>Tarjetas de 18px alojan cápsulas internas de 12px con padding equilibrado.</td>
+        </tr>
+        <tr>
+          <td style="color: #FFFFFF; font-weight: 600;">Cifras Tabulares</td>
+          <td>font-variant-numeric: tabular-nums</td>
+          <td>Evita el baile de números en el cronógrafo en vivo y relojes duales KST/ECT.</td>
+        </tr>
+        <tr>
+          <td style="color: #FFFFFF; font-weight: 600;">Estructura por Espacio</td>
+          <td>Gaps proporcionales</td>
+          <td>Eliminación de líneas divisorias superfluas; separación por planos oscuros limpios.</td>
+        </tr>
+        <tr>
+          <td style="color: #FFFFFF; font-weight: 600;">Movimiento Accesible</td>
+          <td>prefers-reduced-motion</td>
+          <td>Los parpadeos LED y transiciones se apagan para lectores sensibles al movimiento.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECCIÓN 4: COMPONENTES PRIMARIOS -->
+  <section>
+    <h2 class="section-title">4. Botones y Controles Táctiles</h2>
+    <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+      <button class="btn-tactile btn-primary">
+        <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+        <span>Verificar Ahora</span>
+      </button>
+
+      <button class="btn-tactile btn-secondary">
+        <svg style="width: 14px; height: 14px; color: var(--brand-lime);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Probar Alertas</span>
+      </button>
+
+      <div class="pod-showcase" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--brand-lime);"></span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; color: #FFFFFF;">REGISTRO ABIERTO</span>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

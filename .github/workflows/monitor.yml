@@ -1,0 +1,27 @@
+name: Work Schedule Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */4 * * *'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ejecutar monitor de Work Schedule
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SCHEDULE_EMAIL: ${{ secrets.SCHEDULE_EMAIL }}
+          SCHEDULE_PASSWORD: ${{ secrets.SCHEDULE_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_MODE: "false"
+        run: python monitor.py

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Work Schedule Monitor</string>
+    <string name="widget_countdown_name">Work Schedule — Cuenta Atrás</string>
+    <string name="widget_countdown_desc">Cuenta regresiva en vivo hacia el cierre del registro en hora Ecuador.</string>
+    
+    <string name="widget_missing_days_name">Work Schedule — Días Faltantes</string>
+    <string name="widget_missing_days_desc">Resumen visual de los días pendientes de marcar en el período activo.</string>
+
+    <string name="widget_telemetry_name">Work Schedule — Tiempos de Refresco</string>
+    <string name="widget_telemetry_desc">Última sincronización y estado del worker de telemetría.</string>
+
+    <string name="widget_master_deck_name">Work Schedule — Master Chrono Deck</string>
+    <string name="widget_master_deck_desc">Panel de control completo con cuenta atrás, días faltantes y sincronización.</string>
+
+    <string name="status_open_text">REGISTRO ABIERTO</string>
+    <string name="status_closed_text">REGISTRO CERRADO</string>
+    <string name="status_complete_text">PERÍODO COMPLETO</string>
+    <string name="status_missing_text">DÍAS PENDIENTES</string>
+
+    <string name="label_days">DÍAS</string>
+    <string name="label_hours">HORAS</string>
+    <string name="label_minutes">MIN</string>
+    <string name="label_sync_now">SINCRONIZAR</string>
+    <string name="label_loading">Sincronizando...</string>
+</resources>

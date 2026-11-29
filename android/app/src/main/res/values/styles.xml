@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WorkScheduleMonitor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorPrimaryVariant">@color/brand_primary_glow</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/canvas_noir</item>
+        <item name="android:statusBarColor">@color/canvas_noir</item>
+        <item name="android:navigationBarColor">@color/canvas_noir</item>
+    </style>
+</resources>

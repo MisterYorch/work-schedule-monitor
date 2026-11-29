@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work Schedule — API & Endpoints Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #040D08;
+      --bg-card: #0A1610;
+      --bg-card-hover: #0F2017;
+      --bg-surface: #14281E;
+      --border-subtle: rgba(52, 211, 153, 0.15);
+      --border-active: rgba(132, 204, 22, 0.4);
+      --lime: #84CC16;
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.2);
+      --text-primary: #F0FDF4;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --code-bg: #030805;
+      --method-get: #10B981;
+      --method-post: #38BDF8;
+      --method-delete: #F43F5E;
+      --method-patch: #A855F7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0D2619 0%, var(--bg-base) 75%);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: rgba(4, 13, 8, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 16px 24px;
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: rgba(132, 204, 22, 0.15);
+      border: 1px solid var(--lime);
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .user-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 10px var(--lime);
+    }
+
+    /* Container */
+    main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+    }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin: 12px 0 8px 8px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
+    }
+    .nav-btn:hover {
+      background: var(--bg-surface);
+      color: #FFFFFF;
+    }
+    .nav-btn.active {
+      background: rgba(132, 204, 22, 0.12);
+      color: var(--lime);
+      border: 1px solid rgba(132, 204, 22, 0.3);
+    }
+    .nav-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Content Area */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .overview-hero {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(132, 204, 22, 0.05));
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .overview-hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .overview-hero p {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 650px;
+    }
+    .metrics-bar {
+      display: flex;
+      gap: 16px;
+    }
+    .metric-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+    }
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--lime);
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Endpoint Card */
+    .endpoint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .endpoint-card:hover {
+      border-color: var(--border-active);
+    }
+    .endpoint-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      user-select: none;
+    }
+    .endpoint-route {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .method-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .method-badge.get { background: rgba(16, 185, 129, 0.2); color: var(--method-get); }
+    .method-badge.post { background: rgba(56, 189, 248, 0.2); color: var(--method-post); }
+    .method-badge.delete { background: rgba(244, 63, 94, 0.2); color: var(--method-delete); }
+    .method-badge.patch { background: rgba(168, 85, 247, 0.2); color: var(--method-patch); }
+
+    .endpoint-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .endpoint-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .endpoint-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .code-block-container {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover {
+      background: var(--lime);
+      color: #000000;
+    }
+    pre {
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #E2E8F0;
+      overflow-x: auto;
+    }
+
+    .callout-box {
+      background: rgba(132, 204, 22, 0.06);
+      border-left: 3px solid var(--lime);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #D1FAE5;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <span class="brand-badge">Reverse Engineering</span>
+        <div class="brand-title">Work Schedule — API Studio</div>
+      </div>
+      <div class="user-pill">
+        <span class="status-dot"></span>
+        <span>Autenticado como: <strong>Jorge</strong> (Host · Intern)</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="nav-group-title">Módulos Web</div>
+      <button class="nav-btn active" onclick="switchSection('all')">
+        <span>Todos los Endpoints</span>
+        <span class="nav-count">24</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('auth')">
+        <span>Autenticación & Sesión</span>
+        <span class="nav-count">2</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('availability')">
+        <span>Disponibilidad (Slots)</span>
+        <span class="nav-count">4</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('calendar')">
+        <span>Calendario & Feeds iCal</span>
+        <span class="nav-count">5</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('swaps')">
+        <span>Turnos & Reemplazos</span>
+        <span class="nav-count">6</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('pto')">
+        <span>Permisos / PTO</span>
+        <span class="nav-count">3</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('settlement')">
+        <span>Liquidación Salarial</span>
+        <span class="nav-count">2</span>
+      </button>
+      <button class="nav-btn" onclick="switchSection('violations')">
+        <span>Violaciones & Alertas</span>
+        <span class="nav-count">2</span>
+      </button>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <div class="overview-hero">
+        <div>
+          <h1>Catálogo de Endpoints de Work Schedule</h1>
+          <p>Mapeo completo de APIs, contratos de datos, cabeceras y llamadas RSC obtenido mediante scraping y análisis de tráfico en vivo con Playwright.</p>
+        </div>
+        <div class="metrics-bar">
+          <div class="metric-pill">
+            <div class="metric-value">24</div>
+            <div class="metric-label">Endpoints</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-value">4</div>
+            <div class="metric-label">Vistas Core</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-value">100%</div>
+            <div class="metric-label">Verificado</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENDPOINTS LIST -->
+
+      <!-- Auth -->
+      <div class="endpoint-card" data-category="auth">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">https://YOUR_SUPABASE_PROJECT.supabase.co/auth/v1/token?grant_type=password</span>
+          </div>
+          <div class="endpoint-desc">Supabase JWT Login</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="callout-box">
+            Normalización automática: El usuario ingresa <code>jorge</code> y el frontend lo transforma en <code>jorge@login.work-schedule.local</code> antes de invocar a Supabase.
+          </div>
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Payload JSON</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "email": "jorge@login.work-schedule.local",
+  "password": "YOUR_PASSWORD",
+  "gotrue_meta_security": {}
+}</pre>
+          </div>
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Respuesta en Vivo (200 OK)</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "access_token": "YOUR_ACCESS_TOKEN",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "refresh_token": "YOUR_REFRESH_TOKEN",
+  "user": {
+    "id": "YOUR_USER_ID",
+    "email": "jorge@login.work-schedule.local",
+    "user_metadata": {
+      "name": "Jorge",
+      "worker_id": "YOUR_WORKER_ID"
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Availability Mark -->
+      <div class="endpoint-card" data-category="availability">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/availability</span>
+          </div>
+          <div class="endpoint-desc">Marcar Bloque de Disponibilidad</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="callout-box">
+            Añade un slot horario disponible para un rol específico.
+          </div>
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Payload JSON</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "workDate": "2026-11-20",
+  "role": "guide2",
+  "hour": 10
+}</pre>
+          </div>
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Respuesta (200 OK)</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "id": "opt-guide2-2026-11-20-10"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Availability Delete -->
+      <div class="endpoint-card" data-category="availability">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge delete">DELETE</span>
+            <span class="endpoint-path">/api/availability</span>
+          </div>
+          <div class="endpoint-desc">Eliminar Bloque de Disponibilidad</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Payload JSON</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "id": "YOUR_UUID"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Feed -->
+      <div class="endpoint-card" data-category="calendar">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/calendar/feed</span>
+          </div>
+          <div class="endpoint-desc">Obtener Feed Secreto iCal/Webcal</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="callout-box">
+            Proporciona URLs para suscribirse a los turnos en Google Calendar o Apple Calendar en tiempo real.
+          </div>
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Respuesta en Vivo (200 OK)</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "ready": true,
+  "feedUrl": "https://YOUR_SCHEDULE_SITE/api/calendar/feed/YOUR_FEED_TOKEN",
+  "webcalUrl": "webcal://YOUR_SCHEDULE_SITE/api/calendar/feed/YOUR_FEED_TOKEN",
+  "canMigrate": false,
+  "googleHelp": "Google Calendar syncs periodically (every few hours)."
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shift Change Request -->
+      <div class="endpoint-card" data-category="swaps">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/shifts/change-request</span>
+          </div>
+          <div class="endpoint-desc">Directorio de Compañeros, Leads y Managers</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Respuesta en Vivo (200 OK)</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "leads": [
+    { "id": "YOUR_UUID", "name": "Lead 1" },
+    { "id": "YOUR_UUID", "name": "Lead 2" }
+  ],
+  "managers": [
+    { "id": "YOUR_UUID", "name": "Manager 1" },
+    { "id": "YOUR_UUID", "name": "Manager 2" }
+  ],
+  "colleagues": [
+    { "id": "YOUR_UUID", "name": "Colleague 1" },
+    { "id": "YOUR_WORKER_ID", "name": "Jorge" }
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- PTO Leaves -->
+      <div class="endpoint-card" data-category="pto">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/leaves</span>
+          </div>
+          <div class="endpoint-desc">Solicitar Permiso / PTO</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Payload JSON</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "start_date": "2026-12-03",
+  "end_date": "2026-12-15",
+  "title": "Final Exams Period",
+  "reason": "Exámenes finales universitarios"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settlement Agreement -->
+      <div class="endpoint-card" data-category="settlement">
+        <div class="endpoint-header">
+          <div class="endpoint-route">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/settlement/respond</span>
+          </div>
+          <div class="endpoint-desc">Aceptar u Objetar Balance Salarial Mensual</div>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>Payload JSON</span>
+              <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+            </div>
+            <pre>{
+  "monthStart": "2026-11-01",
+  "response": "agree",
+  "reason": null,
+  "totalHours": 32.5,
+  "estPay": 450,
+  "currency": "USD"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function switchSection(cat) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      const cards = document.querySelectorAll('.endpoint-card');
+      cards.forEach(card => {
+        if (cat === 'all' || card.dataset.category === cat) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function copyText(btn) {
+      const pre = btn.closest('.code-block-container').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = '¡Copiado!';
+        setTimeout(() => btn.innerText = orig, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

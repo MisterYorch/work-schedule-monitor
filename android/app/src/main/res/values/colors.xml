@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta Botanical Emerald & Lime Neon -->
+    <color name="canvas_noir">#040D08</color>
+    <color name="surface_card">#091E14</color>
+    <color name="surface_pod">#05130C</color>
+    <color name="border_hairline">#123624</color>
+    <color name="border_subtle">#1A4D33</color>
+
+    <!-- Semáforos y Acentos de Estado -->
+    <color name="brand_primary">#84CC16</color>
+    <color name="brand_primary_glow">#A3E635</color>
+    <color name="brand_lime_light">#BEF264</color>
+    <color name="lime_500">#84CC16</color>
+    <color name="lime_400">#A3E635</color>
+    <color name="status_open">#10B981</color>
+    <color name="status_open_bg">#2510B981</color>
+    <color name="status_closed">#64748B</color>
+    <color name="status_urgent">#FB7185</color>
+    <color name="status_urgent_bg">#25FB7185</color>
+    <color name="status_warning">#F59E0B</color>
+    <color name="status_warning_bg">#25F59E0B</color>
+
+    <!-- Tipografía y Lectura -->
+    <color name="text_primary">#F0FDF4</color>
+    <color name="text_secondary">#86EFAC</color>
+    <color name="text_muted">#6EE7B7</color>
+    <color name="white">#FFFFFF</color>
+</resources>
